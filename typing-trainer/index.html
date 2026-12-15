@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>打字练习 · TypeMaster</title>
+<style>
+  :root {
+    --bg: #0b0c10;
+    --surface: #14161a;
+    --surface2: #1f2229;
+    --border: #2d313a;
+    --text: #e8eaed;
+    --text-dim: #8b8f96;
+    --accent: #66b0ff;
+    --correct: #34d399;
+    --incorrect: #ef4444;
+    --caret: #66b0ff;
+    --btn-bg: #2d313a;
+    --btn-hover: #3d424d;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 860px;
+    width: 100%;
+  }
+
+  /* ---- header ---- */
+  .header {
+    text-align: center;
+    margin-bottom: 2.2rem;
+  }
+
+  .header h1 {
+    font-size: 1.7rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #66b0ff, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .header p {
+    color: var(--text-dim);
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+  }
+
+  /* ---- toolbar ---- */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.4rem;
+  }
+
+  .toolbar .btn-group {
+    display: flex;
+    gap: 0.6rem;
+  }
+
+  .btn {
+    background: var(--btn-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 0.5rem 1.2rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 0.88rem;
+    transition: background 0.2s, box-shadow 0.2s;
+    font-family: inherit;
+  }
+
+  .btn:hover { background: var(--btn-hover); }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: #1a5bb5;
+    border-color: #2d7ae0;
+  }
+  .btn-primary:hover { background: #216ed9; }
+
+  .toolbar .stats {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-left: auto;
+    font-size: 0.88rem;
+  }
+
+  .stats .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .stats .stat-value {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    min-width: 2.6rem;
+    display: inline-block;
+    text-align: right;
+  }
+
+  .stats .stat-value.timer {
+    color: var(--accent);
+  }
+
+  /* ---- difficulty tabs ---- */
+  .difficulty-bar {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .diff-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 0.3rem 1rem;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .diff-btn:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .diff-btn.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ---- text display ---- */
+  .text-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.6rem 1.8rem;
+    margin-bottom: 1.2rem;
+    min-height: 160px;
+    line-height: 1.85;
+    font-size: 1.15rem;
+    font-family: 'Segoe UI', system-ui, 'Courier New', monospace;
+    letter-spacing: 0.5px;
+    word-break: break-word;
+    user-select: none;
+    position: relative;
+  }
+
+  .char {
+    position: relative;
+    transition: color 0.08s;
+  }
+
+  .char.correct {
+    color: var(--correct);
+  }
+
+  .char.incorrect {
+    color: var(--incorrect);
+    text-decoration: underline;
+    text-decoration-color: var(--incorrect);
+    text-underline-offset: 3px;
+  }
+
+  .char.cursor {
+    border-left: 2px solid var(--caret);
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    50% { border-color: transparent; }
+  }
+
+  /* ---- hidden textarea ---- */
+  #hidden-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+  }
+
+  /* ---- result panel ---- */
+  .result-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.8rem 2rem;
+    margin-bottom: 1.2rem;
+    display: none;
+  }
+
+  .result-panel.show { display: block; }
+
+  .result-panel h2 {
+    text-align: center;
+    margin-bottom: 1.2rem;
+    font-weight: 500;
+    font-size: 1.2rem;
+    color: var(--accent);
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .result-item .label {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-bottom: 0.3rem;
+  }
+
+  .result-item .value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-item .value.green { color: var(--correct); }
+  .result-item .value.red { color: var(--incorrect); }
+  .result-item .value.blue { color: var(--accent); }
+
+  .result-panel .btn {
+    display: block;
+    margin: 1.4rem auto 0;
+  }
+
+  /* ---- wpm formula ---- */
+  .formula-section {
+    margin-top: 2.5rem;
+    padding: 1.2rem 1.5rem;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--text-dim);
+    line-height: 1.7;
+  }
+
+  .formula-section strong {
+    color: var(--text);
+  }
+
+  .formula-section code {
+    background: var(--bg);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: var(--accent);
+  }
+
+  /* ---- progress bar ---- */
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+
+  .progress-bar .fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--correct), var(--accent));
+    transition: width 0.15s;
+  }
+
+  /* ---- responsive ---- */
+  @media (max-width: 640px) {
+    body { padding: 1rem 0.6rem; }
+    .text-box { padding: 1rem; font-size: 1rem; }
+    .result-grid { grid-template-columns: 1fr 1fr; }
+    .toolbar .stats { margin-left: 0; width: 100%; justify-content: space-between; }
+  }
+
+  /* ready overlay */
+  .ready-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(11, 12, 16, 0.85);
+    border-radius: var(--radius);
+    z-index: 5;
+    gap: 0.6rem;
+  }
+
+  .ready-overlay .icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .ready-overlay .hint {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- header -->
+  <div class="header">
+    <h1>⌨ 打字练习</h1>
+    <p>TypeMaster · 为键盘练习而生</p>
+  </div>
+
+  <!-- toolbar -->
+  <div class="toolbar">
+    <div class="btn-group">
+      <button class="btn btn-primary" id="btn-start">开始</button>
+      <button class="btn" id="btn-reset">重新开始</button>
+    </div>
+    <div class="stats">
+      <span class="stat-item">⏱ <span class="stat-value timer" id="timer-display">0</span>s</span>
+      <span class="stat-item">WPM <span class="stat-value" id="wpm-display">0</span></span>
+      <span class="stat-item">✖ <span class="stat-value" id="errors-display">0</span></span>
+    </div>
+  </div>
+
+  <!-- difficulty -->
+  <div class="difficulty-bar" id="difficulty-bar">
+    <button class="diff-btn active" data-level="0">简单</button>
+    <button class="diff-btn" data-level="1">中等</button>
+    <button class="diff-btn" data-level="2">困难</button>
+    <button class="diff-btn" data-level="3">挑战</button>
+    <button class="diff-btn" data-level="4">大师</button>
+  </div>
+
+  <!-- text box -->
+  <div class="text-box" id="text-box">
+    <div class="ready-overlay" id="ready-overlay">
+      <div class="icon">⌨</div>
+      <div>点击「开始」或直接打字启动</div>
+      <div class="hint">认真打完每个字符 · 空格和标点也算</div>
+    </div>
+    <div id="char-container"></div>
+    <textarea id="hidden-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+  </div>
+
+  <!-- progress -->
+  <div class="progress-bar"><div class="fill" id="progress-fill"></div></div>
+
+  <!-- result panel -->
+  <div class="result-panel" id="result-panel">
+    <h2>✅ 完成！</h2>
+    <div class="result-grid">
+      <div class="result-item">
+        <div class="label">用时</div>
+        <div class="value blue" id="r-time">0s</div>
+      </div>
+      <div class="result-item">
+        <div class="label">WPM</div>
+        <div class="value green" id="r-wpm">0</div>
+      </div>
+      <div class="result-item">
+        <div class="label">错误数</div>
+        <div class="value red" id="r-errors">0</div>
+      </div>
+      <div class="result-item">
+        <div class="label">准确率</div>
+        <div class="value blue" id="r-accuracy">100%</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btn-restart">重新开始</button>
+  </div>
+
+  <!-- formula -->
+  <div class="formula-section">
+    <strong>📐 WPM 计算公式</strong><br>
+    <code>WPM = (正确打出的字符总数) ÷ 5 ÷ 用时(分钟)</code><br>
+    • 正确字符包含：英文字母、空格、标点符号等所有正确匹配的可见字符<br>
+    • 除以 5：按英文单词平均长度 5 个字符估算<br>
+    • 计时从敲下第一个字符开始，到最后一个字符结束<br><br>
+
+    <strong>⚠ 已知限制</strong><br>
+    • 当前仅支持英文文本练习<br>
+    • 不计标点/空格为独立单词——<code>WPM</code> 是按「每 5 个打对的字符 = 1 个词」估算的<br>
+    • 退格键（Backspace）不影响统计：一旦按出错误字符即被计数，无法通过删除重打修正<br>
+    • WPM 是综合速度指标，实际阅读体验还受到正确率影响；高错误率时请先放慢速度<br>
+    • 本工具专为 <strong>电脑实体键盘</strong> 设计，不适合手机/触摸屏使用
+  </div>
+
+</div>
+
+<script>
+(function() {
+
+  // ─── 练习文本 ─────────────────────────────────────────────
+  const TEXTS = [
+    // 简单
+    `The sun rose over the quiet village. Birds sang in the trees. A gentle wind moved the leaves. It was a peaceful morning. People started their day with a smile. Children ran to play in the fields. Life was simple and good. Everyone enjoyed the fresh air and warm light. The world felt full of hope and joy.`,
+    // 中等
+    `Artificial intelligence is changing the way we live and work. From voice assistants to self-driving cars, machines are learning to perform tasks that once required human intelligence. While these advances bring great convenience, they also raise important questions about privacy, employment, and ethics. How will society adapt to this rapid change? The future depends on the choices we make today.`,
+    // 困难
+    `In the autumn of 1888, the British naturalist Charles Darwin published his groundbreaking work On the Origin of Species, which fundamentally altered humanity's understanding of the natural world. Although the initial print run of twelve hundred and fifty copies sold out on the very first day, the controversy it ignited would endure for generations. Critics from both scientific and religious circles fiercely debated his theory of evolution by natural selection, while the general public remained deeply divided.`,
+    // 挑战
+    `Quantum computing represents a paradigm shift in computational theory, leveraging the principles of superposition and entanglement to process information in ways that classical computers cannot. Unlike conventional bits, which exist in a state of either zero or one, quantum bits — or qubits — can occupy multiple states simultaneously, enabling exponentially parallel computations. However, maintaining coherence among qubits remains a formidable engineering challenge, as even the slightest environmental interference can cause decoherence and computational errors.`,
+    // 大师
+    `The epistemological foundations of empiricism and rationalism have long been a central axis of philosophical discourse. Empiricists, following in the tradition of Locke, Berkeley, and Hume, maintain that all knowledge originates in sensory experience, rejecting the notion of innate ideas. Rationalists, championed by Descartes, Spinoza, and Leibniz, counter that reason and a priori principles are the primary sources of knowledge, independent of empirical observation. This dialectic continues to shape contemporary debates in philosophy of mind, cognitive science, and artificial intelligence research.`
+  ];
+
+  // ─── DOM refs ──────────────────────────────────────────────
+  const charContainer  = document.getElementById('char-container');
+  const textBox        = document.getElementById('text-box');
+  const hiddenInput    = document.getElementById('hidden-input');
+  const readyOverlay   = document.getElementById('ready-overlay');
+  const timerDisplay   = document.getElementById('timer-display');
+  const wpmDisplay     = document.getElementById('wpm-display');
+  const errorsDisplay  = document.getElementById('errors-display');
+  const progressFill   = document.getElementById('progress-fill');
+  const resultPanel    = document.getElementById('result-panel');
+  const rTime          = document.getElementById('r-time');
+  const rWpm           = document.getElementById('r-wpm');
+  const rErrors        = document.getElementById('r-errors');
+  const rAccuracy      = document.getElementById('r-accuracy');
+
+  const btnStart       = document.getElementById('btn-start');
+  const btnReset       = document.getElementById('btn-reset');
+  const btnRestart     = document.getElementById('btn-restart');
+  const diffBtns       = document.querySelectorAll('.diff-btn');
+
+  // ─── State ─────────────────────────────────────────────────
+  let text        = TEXTS[0];
+  let index       = 0;           // 当前要打的字符位置
+  let errors      = 0;
+  let totalTyped  = 0;           // 总共按过的字符数（包括错的）
+  let startTime   = null;
+  let timerId     = null;
+  let finished    = false;
+  let active      = false;       // 是否正在练习中
+
+  // ─── 渲染文本 ──────────────────────────────────────────────
+  function renderText() {
+    charContainer.innerHTML = '';
+    for (let i = 0; i < text.length; i++) {
+      const span = document.createElement('span');
+      span.className = 'char';
+      if (text[i] === ' ') {
+        // 空格显示为中间点，方便肉眼识别
+        span.textContent = '·';
+        span.dataset.space = '1';
+      } else {
+        span.textContent = text[i];
+      }
+      span.dataset.index = i;
+      charContainer.appendChild(span);
+    }
+    updateCursor();
+  }
+
+  function getCharEl(i) {
+    return charContainer.children[i];
+  }
+
+  function updateCursor() {
+    // 清除所有 cursor
+    Array.from(charContainer.children).forEach(el => el.classList.remove('cursor'));
+    if (index < text.length && !finished) {
+      const el = getCharEl(index);
+      if (el) el.classList.add('cursor');
+    }
+  }
+
+  // ─── 更新进度条 ────────────────────────────────────────────
+  function updateProgress() {
+    const pct = text.length > 0 ? (index / text.length) * 100 : 0;
+    progressFill.style.width = Math.min(pct, 100) + '%';
+  }
+
+  // ─── 实时 WPM ──────────────────────────────────────────────
+  function updateStats() {
+    if (!startTime || finished) return;
+    const elapsed = (Date.now() - startTime) / 1000; // seconds
+    const minutes = elapsed / 60;
+    const correct = index - errors;
+    const wpm = minutes > 0 ? Math.round((correct / 5) / minutes) : 0;
+
+    timerDisplay.textContent = Math.floor(elapsed);
+    wpmDisplay.textContent = wpm;
+    errorsDisplay.textContent = errors;
+  }
+
+  // ─── 定时器 ──────────────────────────────────────────────
+  function startTimer() {
+    if (timerId) return;
+    startTime = Date.now();
+    timerId = setInterval(updateStats, 200);
+  }
+
+  function stopTimer() {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  // ─── 重置状态 ──────────────────────────────────────────────
+  function resetGame() {
+    stopTimer();
+    finished = false;
+    active = false;
+    index = 0;
+    errors = 0;
+    totalTyped = 0;
+    startTime = null;
+    timerDisplay.textContent = '0';
+    wpmDisplay.textContent = '0';
+    errorsDisplay.textContent = '0';
+    progressFill.style.width = '0%';
+    resultPanel.classList.remove('show');
+    renderText();
+    hiddenInput.value = '';
+    readyOverlay.style.display = 'flex';
+    btnStart.textContent = '开始';
+  }
+
+  // ─── 开始 ──────────────────────────────────────────────────
+  function startGame() {
+    if (finished) {
+      resetGame();
+      // 重新渲染后启动
+      readyOverlay.style.display = 'none';
+      active = true;
+      startTimer();
+      hiddenInput.focus();
+      btnStart.textContent = '练习中...';
+      return;
+    }
+    if (active) return;
+    readyOverlay.style.display = 'none';
+    active = true;
+    startTimer();
+    hiddenInput.focus();
+    btnStart.textContent = '练习中...';
+  }
+
+  // ─── 结束 ──────────────────────────────────────────────────
+  function finishGame() {
+    finished = true;
+    active = false;
+    stopTimer();
+    updateCursor();
+
+    const elapsed = startTime ? (Date.now() - startTime) / 1000 : 0;
+    const minutes = elapsed / 60;
+    const correct = index - errors;
+    const wpm = minutes > 0 ? Math.round((correct / 5) / minutes) : 0;
+    const accuracy = totalTyped > 0 ? Math.round((correct / totalTyped) * 100) : 0;
+
+    // 实时统计面板
+    timerDisplay.textContent = Math.floor(elapsed);
+    wpmDisplay.textContent = wpm;
+    errorsDisplay.textContent = errors;
+
+    // 结果面板
+    rTime.textContent = Math.floor(elapsed) + 's';
+    rWpm.textContent = wpm;
+    rErrors.textContent = errors;
+    rAccuracy.textContent = accuracy + '%';
+
+    resultPanel.classList.add('show');
+    btnStart.textContent = '开始';
+    progressFill.style.width = '100%';
+  }
+
+  // ─── 处理打字输入 ──────────────────────────────────────────
+  function handleInput(e) {
+    const input = hiddenInput;
+    const val = input.value;
+
+    if (!active && !finished && val.length > 0) {
+      // 用户直接打字启动
+      startGame();
+    }
+
+    if (!active || finished) {
+      // 如果已经结束或未激活，丢弃输入
+      input.value = '';
+      return;
+    }
+
+    // 只取最后一个字符（一次按键），因为每次 input 后我们都清空了 textarea
+    const lastChar = val.charAt(val.length - 1);
+    if (lastChar === '') {
+      // 退格等情况，忽略
+      input.value = '';
+      return;
+    }
+
+    // 清空 textarea
+    input.value = '';
+
+    if (index >= text.length) {
+      // 已经打完了
+      return;
+    }
+
+    const expected = text[index];
+    const el = getCharEl(index);
+    totalTyped++;
+
+    if (lastChar === expected) {
+      el.classList.remove('incorrect');
+      el.classList.add('correct');
+    } else {
+      el.classList.remove('correct');
+      el.classList.add('incorrect');
+      errors++;
+    }
+
+    // 显示字符
+    if (expected === ' ') {
+      el.textContent = '·';  // 空格用点表示，方便肉眼识别
+    } else {
+      el.textContent = expected;
+    }
+
+    index++;
+    updateCursor();
+    updateProgress();
+    updateStats();
+
+    if (index >= text.length) {
+      finishGame();
+    }
+  }
+
+  // ─── 切换难度 ──────────────────────────────────────────────
+  function selectDifficulty(level) {
+    if (active) return; // 练习中不可切换
+    diffBtns.forEach(b => b.classList.remove('active'));
+    diffBtns[level].classList.add('active');
+    text = TEXTS[level];
+    resetGame();
+  }
+
+  diffBtns.forEach((btn, i) => {
+    btn.addEventListener('click', () => selectDifficulty(i));
+  });
+
+  // ─── 按钮事件 ──────────────────────────────────────────────
+  btnStart.addEventListener('click', startGame);
+  btnReset.addEventListener('click', resetGame);
+  btnRestart.addEventListener('click', () => {
+    resetGame();
+    // 自动启动
+    startGame();
+  });
+
+  // ─── 绑定 hiddenInput 的 input 事件 ──────────────────────
+  hiddenInput.addEventListener('input', handleInput);
+
+  // ─── 键盘全局监听 ─────────────────────────────────────────
+  // 我们用两种方式处理按键：
+  // 1. 如果 textarea 已有焦点：浏览器天然触发 input 事件 → handleInput
+  // 2. 如果 textarea 无焦点：keydown 聚焦并直接 dispatch input
+  document.addEventListener('keydown', (e) => {
+    // 忽略功能键、组合键等
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.key === 'Tab') return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      return;
+    }
+    // 只处理可打印字符
+    if (e.key.length !== 1) return;
+
+    if (finished) return;
+
+    // 阻止默认行为（防止字符进入不需要的焦点元素）
+    e.preventDefault();
+
+    if (document.activeElement === hiddenInput) {
+      // textarea 已有焦点，但因为我们 preventDefault 了，字符不会自然进入
+      // 所以手动放入 textarea 并触发 input
+      hiddenInput.value = e.key;
+      const evt = new Event('input', { bubbles: true });
+      hiddenInput.dispatchEvent(evt);
+    } else {
+      // textarea 没有焦点，聚焦并注入字符
+      hiddenInput.focus();
+      hiddenInput.value = e.key;
+      const evt = new Event('input', { bubbles: true });
+      hiddenInput.dispatchEvent(evt);
+    }
+  });
+
+  // 额外：点击 text-box 区域时聚焦输入框
+  textBox.addEventListener('click', () => {
+    if (!finished) {
+      hiddenInput.focus();
+    }
+  });
+
+  // ─── 初始化 ────────────────────────────────────────────────
+  resetGame();
+
+})();
+</script>
+</body>
+</html>
