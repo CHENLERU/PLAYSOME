@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<!-- ============================================================
+     GBT（Great Bay Trip）
+     ------------------------------------------------------------
+     
+       <head>    说明文件（编码、标题、作业要求的说明）
+       <style>   样式：长什么样、怎么排
+       <body>    内容：页面上真正显示的每一块东西
+       <script>  逻辑：点击，还有时钟
+
+     
+     ============================================================ -->
+<html>
+
+   <!-- ==================== HEAD ==================== -->
+   <head>
+      <meta charset="UTF-8">
+
+     
+      <title>GBT（Great Bay Trip）</title>
+
+      <!--创造性说明
+           1.在大湾区生活18年，对这里比较熟悉
+           2.页面文字内容都是自己写的。
+           3.页面骨架和时钟都参考的小班课。
+           4.未使用外部框架；图片来源见页面底部。
+      ============================================= -->
+
+      <style>
+         /* 全局*/
+
+         
+            /*box-sizing: border-box 让 padding 算在宽度里面 */
+         * { margin: 0; padding: 0; box-sizing: border-box; }
+
+         /* body 是整页的默认外观，写在这里的后面都会遵循 */
+         body {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;   /* 苹方 → 雅黑 → 任意无衬线字体 */
+            color: #242f32;              /* 深灰色字 */
+            line-height: 1.7;            /* 行高 = 字号的 1.7 倍，中文长句不挤在一起 */
+
+            /* 背景照片设置 */
+            background-image: url("images/bg.jpg");   
+            background-size: cover;       /* 覆盖整个屏幕 */
+            background-position: center;  /* 从中间裁剪这个图片 */
+            background-attachment: fixed; /* 滚动时背景定住不动，内容在照片上滑过去，就是"浮在照片上"的效果 */
+         }
+
+         /* 内容容器：所有内容都装进这一层，作用是"限宽 + 居中" */
+         .wrap {
+            max-width: 860px;    /* 最宽 860px，屏幕再宽也不撑开，长句子不会横跨整个屏幕 */
+            margin: 0 auto;      /* 上下 0、左右 auto → 水平自动居中 */
+            padding: 0 28px;     /* 左右各留 28px，手机上字不会贴边 */
+         }
+
+         /* 顶部标题区  */
+
+         /* 顶部整块：左边标题组、右边时钟，横向排开 */
+         .top {
+            padding: 64px 0 8px;             /* 上留 64px ，下留 8px */
+            display: flex;                   /* 变成"弹性盒"：子元素自动排成一行 */
+            justify-content: space-between;  /* 左块靠左、右块靠右，中间自动拉开 */
+            align-items: flex-start;         /* 两个子元素顶部对齐，不强行等高 */
+            gap: 20px;                       /* 两者之间至少 20px，防止挤在一起 */
+            flex-wrap: wrap;                 /* 屏幕太窄时允许换行，不会硬挤成一团 */
+         }
+
+         /* 小标题：GBT · GREAT BAY TRIP */
+         .kick {
+            font-size: 14px;         /* 字号 */
+            letter-spacing: 6px;     /* 每个字之间加 6px 空隙，做出"散开"的高级感 */
+            font-weight: 600;        /* 半粗 */
+            color: #243033;          /* 深灰，和主标题同色系 */
+         }
+
+         /* 主标题 */
+         h1 {
+            font-size: 40px;
+            line-height: 1.16;       /* 用大字号要把行高压紧，不然上下空太多 */
+            letter-spacing: -1px;    /*用 负字距让字之间收紧一点，大标题更结实 */
+            margin-top: 8px;         /* 和上面小标题拉开 8px */
+         }
+
+         /* 右上角时钟：做成一枚圆角胶囊 */
+         #clock {
+            font-size: 12px;
+            color: #5d6d70;
+            border: 1px solid rgba(93,109,112,.3);   /* rgba 最后一位是透明度：0.3 = 很淡的边框 */
+            border-radius: 99px;                     /* 圆角给到 99px 就变成完整半圆（胶囊形） */
+            padding: 6px 14px;                       /* 内边距：上下 6、左右 14 */
+            background-color: rgba(255,255,255,.6);  /* 半透明白底，压在照片上才看得清 */
+         }
+
+         /* ============ 第三组：抽签条 ============ */
+
+         /* 夹在两条细线之间的横带 */
+         .draw {
+            margin-top: 34px;
+            padding: 26px 0;                             /* 上下留白，让这条有厚度 */
+            border-top: 1px solid rgba(36,48,51,.14);    /* 上面一条 1px 淡分割线 */
+            border-bottom: 1px solid rgba(36,48,51,.14); /* 下面一条，合起来形成"横带" */
+            display: flex;
+            justify-content: space-between;   /* 左边城市名单、右边按钮，各靠一边 */
+            align-items: center;              /* 垂直居中对齐 */
+            gap: 20px;
+            flex-wrap: wrap;
+         }
+
+         /* 左边：七个城市名 */
+         .cityline { font-size: 12.5px; color: #5d6d70; }
+         .cityline b {
+            display: block;      /* 让 <b> 独占一行。它默认是"跟着文字走"的行内元素 */
+            font-size: 17px;
+            color: #243033;
+            margin-bottom: 4px;
+         }
+
+         /* 右边：按钮 + 抽签结果，横向排 */
+         .row { display: flex; align-items: center; gap: 22px; }
+
+         /* 抽签按钮 */
+         .btn {
+            background-color: #243033;  
+            color: #ffffff;             
+            border: none;               /* 去掉灰色边框 */
+            border-radius: 4px;
+            padding: 13px 26px;/*内边距*/
+            font-size: 14px;
+            letter-spacing: 1px;
+         }
+
+         /* 抽签结果显示区：晚点加上 */
+         #pick {
+            font-size: 27px;
+            font-weight: bold;
+            color: #b8571f;      /* 砖橙色 */
+            min-height: 36px;    /* 先占住 36px 高度，抽完写字时页面不会往下跳一下 */
+         }
+
+         /* 城市卡片区  */
+
+         .sec { margin-top: 46px; }   /* 和上面的抽签条拉开距离 */
+
+         /* 小标题行：左"七座城市"，右"点卡片有介绍" */
+         .st {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;   /* 按"文字基线"对齐，大小字号并排时才不会看起来一高一低 */
+            margin-bottom: 16px;
+         }
+         .st h2 { font-size: 20px; }
+         .st span { font-size: 11.5px; color: #8b9a9d; }
+
+         /* 网格：这一块决定 7 张卡怎么排 */
+         .grid {
+            display: grid;                          /* 开启网格布局 */
+            grid-template-columns: repeat(4, 1fr);  /* 4 列，每列等宽= */
+            gap: 14px;                              /* 卡片之间的空隙 14px */
+         }
+         /* 换成 3 列只要改上面那一行：repeat(3, 1fr)。第 7 张卡会自动掉到下一行，不用手动换行 */
+
+         /* 单张卡片 */
+         .card {
+            background-color: rgba(255,255,255,.94);  /* 半透明的白底：能隐约透出后面的照片 */
+            border-radius: 4px;
+            overflow: hidden;                          /* 图片四角超出圆角的部分被裁。 */
+            box-shadow: 0 1px 2px rgba(0,0,0,.05);     /* 极淡阴影，把卡片从照片上托起来 */
+            transition: .18s;                          /* 下面的 hover 变化用 0.18 秒渐变完成，不是瞬间跳。必须和 hover 成对出现 */
+         }
+
+         /* 卡片里的图片 */
+         .card img {
+            display: block;      /* 图片默认是行内元素，底部会多出几像素神秘空白，改成块级就没缝 */
+            width: 100%;         /* 宽度填满卡片 */
+            height: 92px;        /* 高度统一 92px，7 张图尺寸不同也整齐 */
+            object-fit: cover;   /* 保持比例铺满，多出的部分裁掉。不加这句图会被压扁拉长 */
+         }
+
+         /* 鼠标移到卡片上时 */
+         .card:hover {
+            transform: translateY(-3px);            /* 整体上浮 3px（负数是往上） */
+            box-shadow: 0 9px 22px rgba(0,0,0,.13); /* 阴影变大变深，产生"被抬起来"的感觉 */
+         }
+
+         /* 图片下方的文字区 */
+         .t { padding: 10px 12px 13px; }
+         .nm { font-size: 14.5px; font-weight: bold; }
+
+         /*  第五组：详情条  */
+
+         /* 点卡片后显示城市信息的那一条 */
+         .detail {
+            margin-top: 16px;
+            background-color: rgba(255,255,255,.94);
+            border-left: 3px solid #b8571f;   /* 左边一条 3px 砖橙竖线，代替图标做视觉锚点 */
+            padding: 12px 16px;
+            font-size: 13.5px;
+            color: #5d6d70;                   /* 整条是灰字 */
+         }
+         .detail b { color: #243033; }        /* 只有城市名（<b>）提亮成深色，形成对比 */
+         
+            .foot {
+            margin-top: 44px;
+            padding: 18px 0 44px;
+            border-top: 1px solid rgba(36,48,51,.14);
+            font-size: 11.5px;
+            line-height: 1.95;
+            color: #8b9a9d;
+         }  
+   .foot p { margin-bottom: 3px; }
+   .foot b { color: #5d6d70; font-weight: normal; }
+
+      </style>
+   </head>
+
+   <!--BODY：页面上真正显示的东西 -->
+   <!-- 结构是四层嵌套，看懂缩进就看懂结构：
+          .wrap           最外层：限宽居中
+            top      第一块：标题 + 时钟
+            draw     第二块：抽签条
+            sec      第三块：卡片网格 + 详情条 -->
+   <body>
+   <div class="wrap">
+
+      <!--第一块：顶部 -->
+      <div class="top">
+         <!-- 这层 <div> 是把三行字"打包成一块"。
+              因为 .top 是横排的，里面只能放两块东西（标题块 + 时钟），
+              不打包的话这三行会跟时钟一起横着排 -->
+         <div>
+            <p class="kick">GBT · GREAT BAY TRIP</p>
+            <h1>GBU周边好玩的城市</h1>
+         </div>
+         <!-- 时钟容器，先空着；由下面 JS 的 run_clock() 把时间填进 innerHTML -->
+         <p id="clock"></p>
+      </div>
+
+      <!-- 第二块：抽签条 -->
+      <div class="draw">
+         <!-- 左边七个城市名。-->
+         <p class="cityline">
+            <b>广州 / 深圳 / 珠海 / 佛山 / 东莞 / 香港 / 澳门</b>
+         </p>
+         <div class="row">
+            <!-- input type="button" 就是一个按钮；value 是按钮上显示的字 -->
+            <input type="button" class="btn" value="抽一个城市">
+            <!-- 抽签结果的落点。现在空着所以看不见；等 JS 往 #pick 里写城市名，这里就会显示 -->
+            <span id="pick"></span>
+         </div>
+      </div>
+
+      <!-- 第三块：城市卡片区  -->
+      <div class="sec">
+
+         <!-- 小标题行：左边标题，右边提示 -->
+         <div class="st">
+            <h2>七座城市</h2>
+            <span>点卡片有介绍</span>
+         </div>
+
+         <!-- 网格容器：里面 7 张卡，由 CSS 自动排成 4 列，第 7 张自动换行 -->
+         <div class="grid">
+
+            <!-- 一张卡 = 一个 .card，里面固定两样东西：一张图 + 一行城市名
+                 onclick="show(0)点它时调用 show 函数，传入 0 -->
+            <div class="card" onclick="show(0)">
+               <img src="images/gz.jpg" alt="广州">   <!-- alt：图片加载失败时显示的替代文字 -->
+               <div class="t"><div class="nm">广州</div></div>   <!-- .t 是内边距层，.nm 是城市名 -->
+            </div>
+
+            <div class="card" onclick="show(1)">
+               <img src="images/sz.jpg" alt="深圳">
+               <div class="t"><div class="nm">深圳</div></div>
+            </div>
+
+            <div class="card" onclick="show(2)">
+               <img src="images/zh.jpg" alt="珠海">
+               <div class="t"><div class="nm">珠海</div></div>
+            </div>
+
+            <div class="card" onclick="show(3)">
+               <img src="images/fs.jpg" alt="佛山">
+               <div class="t"><div class="nm">佛山</div></div>
+            </div>
+
+            <div class="card" onclick="show(4)">
+               <img src="images/dg.jpg" alt="东莞">
+               <div class="t"><div class="nm">东莞</div></div>
+            </div>
+
+            <div class="card" onclick="show(5)">
+               <img src="images/hk.jpg" alt="香港">
+               <div class="t"><div class="nm">香港</div></div>
+            </div>
+
+            <div class="card" onclick="show(6)">
+               <img src="images/mo.jpg" alt="澳门">
+               <div class="t"><div class="nm">澳门</div></div>
+            </div>
+
+         </div>
+
+         <!-- 详情条：id=detail是上面 show() 函数写入的目标-->
+         <div class="detail" id="detail">点上面的卡片，上面有我的亲身体验哦</div>
+
+      </div>
+      <!--  这一行关掉 .sec（第三块） -->
+
+      <div class="foot">
+         <p><b>图片来源：</b>广州、香港、澳门、东莞四张为本人拍摄；深圳、珠海、佛山三张来自网络公开图片；页面背景图来自视觉中国。</p>
+         <p><b>AI 使用说明：</b>选题、页面结构、文字内容与交互逻辑由我构思。AI 参与版式与配色的视觉建议和帮助（比如悬停效果，按钮的样式），并解答我不会的问题。代码由本人在 AI 答疑的基础上输入，并在浏览器中逐项调试。代码里面的部分注释及讲解由AI生成。
+            </p>
+         <p>感谢 CS101 这一学期的课程，让我能完成这个个人作品！</p>
+</div>
+
+   </div>
+   <!-- 关掉 .wrap（最外层） -->
+
+   <!--  SCRIPT：页面上的行为  -->
+   <script>
+
+      /* 存把 7 座城市的数据-
+         这是一个"数组里套数组"（二维数组）：
+         外面一层 7 行 = 7 座城市；里面每行 5 个字符串 = 一座城市的 5 项信息。
+         位置是固定的，不能乱：第0个=城市名 第1个=一句话标签 第2个=地标 第3个=美食 第4个=长介绍
+         下面 show() 就是靠 0/1/2/3/4 这五个下标去取的。
+         注意：数组下标从 0 开始，所以广州是第 0 行，澳门是第 6 行 */
+      var city = [
+         ["广州", "广府文化的代表", "广州塔", "所有粤菜",
+          "待填"],
+         ["深圳", "大湾区科技top", "深圳湾", "光明乳鸽",
+          "待填"],
+         ["珠海", "自然与人文", "情侣路", "横琴蚝",
+          "待填"],
+         ["佛山", "最好吃", "祖庙", "佛山顺德各种美食太多了",
+          "待填"],
+         ["东莞", "我最熟了", "可园", "烧鹅",
+          "待"],
+         ["香港", "繁华，金融之都", "维港", "非常美味难以抉择",
+          "待填"],
+         ["澳门", "很宜居", "大三巴", "猪扒包，葡挞",
+          "待填"]
+      ];
+
+      /* ---第二件：点卡片时把那一行数据搬到详情条上 -*/
+      function show(i){
+         var c = city[i];              /* 取出第 i 行，c 就是那座城市的 5 个字符串组成的数组 */
+
+         /* 
+            document.getElementById("detail")  找到 id 叫 detail 的那个 div
+            .innerHTML =                       把这个 div 里的内容整体替换掉（等号是覆盖，不是追加）
+            "<b>" + c[0] + "</b>"              字符串用 + 拼接；<b> 会被浏览器当 HTML 渲染，所以城市名变粗
+            "<br/>"                            换行，让第 5 项长介绍掉到第二行 */
+         document.getElementById("detail").innerHTML =
+            "<b>" + c[0] + "</b> · " + c[1] + " · 地标：" + c[2] + " · 美食：" + c[3] +
+            "<br/>" + c[4];
+      }
+
+      
+
+      run_clock();   
+      function run_clock(){
+         var date = new Date;             
+         var year = date.getFullYear();    
+         var month = date.getMonth() + 1;  
+         var day = date.getDate();         
+         var hour = date.getHours();       
+         var min = date.getMinutes();      
+         var second = date.getSeconds();   
+         var time = year + "/" + month + "/" + day + "  " + hour + ":" + min + ":" + second;   
+         document.getElementById("clock").innerHTML = time;   
+         setTimeout(run_clock, 1000);
+         
+      }
+   </script>
+   </body>
+</html>
