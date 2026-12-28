@@ -1,16 +1,11 @@
-# GBT (Great Bay Trip)
+# PLAYSOME
 
-大湾区七城小站：广州、深圳、珠海、佛山、东莞、香港、澳门。页面有实时时钟、随机抽城市按钮，点城市卡片可以看到一句话标签、地标和美食。
+放几个自己做的小东西的仓库：纯 HTML / CSS / JavaScript，没有后端，也没有构建步骤，GitHub Pages 直接托管。
 
-## 怎么打开
-- 在线版：用 GitHub Pages 发布后，直接访问 Pages 给出的网址。
-- 本地版：下载后用浏览器打开 index.html 就行，不需要安装任何东西。
+## 网址
 
-## 文件说明
-- index.html：页面主体，结构、样式、交互都在这一个文件里
-- images/：背景图和七座城市的配图
+- GBT · 大湾区七城小站：https://chenleru.github.io/PLAYSOME/gbt/
+- TypeMaster 打字练习：https://chenleru.github.io/PLAYSOME/typing-trainer/
+- AI 生成内容课件：https://chenleru.github.io/PLAYSOME/ai-basics-lesson/
 
-## 说明
-- 页面文字为本人撰写，版式参考课堂练习。
-- 图片来源：广州、香港、澳门、东莞为本人拍摄；深圳、珠海、佛山来自网络公开图片；背景图来自视觉中国。
-- 部分城市的详细介绍还在补充中。
+个人主页：https://chenleru.github.io/GBUChenLeru.github.io/
